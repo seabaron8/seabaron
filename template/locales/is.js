@@ -284,6 +284,7 @@ window.SEABARON_LOCALES.is = {
     "msagnir"
    ]
   },
+  "Story": "Sagan okkar",
   "Our story": {
    "1": [
     "Sagan okkar"
