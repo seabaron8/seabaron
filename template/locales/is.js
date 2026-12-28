@@ -52,8 +52,7 @@ window.SEABARON_LOCALES.is = {
     ""
    ]
   },
-  "All dishes are gluten and lactose-free, and our kitchen is completely nut-free": "Allir réttirnir eru glúten- og laktósalausir og eldhúsið okkar er alveg hnetulaust",
-  "All dishes are gluten, lactose-free, and our kitchen is completely nut-free": "Allir réttirnir eru glúten- og laktósalausir og eldhúsið okkar er alveg hnetulaust",
+  "All dishes are gluten- and lactose-free, and our kitchen is completely nut-free": "Allir réttirnir eru glúten- og laktósalausir og eldhúsið okkar er alveg hnetulaust",
   "Seafood": "Sjávarfang",
   "Vegetarian": "Grænmeti",
   "Specials": "Sérréttir",
@@ -323,7 +322,7 @@ window.SEABARON_LOCALES.is = {
     "með okkur"
    ]
   },
-  "© 2026 Seabaron. All rights Reserved": "© 2026 Sægreifinn. Öll réttindi áskilin.",
+  "© 2026 Seabaron. All rights reserved": "© 2026 Sægreifinn. Öll réttindi áskilin.",
   "Design by Emiliia Shkorpil": [
    "Hönnun: ",
    "Emiliia Shkorpil"

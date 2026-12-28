@@ -8702,6 +8702,21 @@ html[data-input="pointer"] .policy-close:focus-visible {
   }
 }
 
+/* A phone held sideways: the sheet keeps a readable size (all five links show) and scrolls,
+   instead of shrinking to the height of the screen. */
+@media (min-width: 600px) and (max-width: 999px) and (max-height: 600px) {
+  .navigation-dialog { --nav-u: .8px; }
+  .navigation-dialog .menu-sheet { height: calc(100dvh - 32px); overflow-y: auto; }
+  .navigation-dialog .design.burger { height: calc(844 * var(--u)); }
+}
+
+/* Drinks and Extras on a tablet: name and price share one line without
+   touching or breaking ("Non-alcoholic beer 890 ISK" is the tightest). */
+@media (min-width: 600px) and (max-width: 999px) {
+  .mobile #menu .f493 :is(.f499, .f504 .f150, .f507 .f150) .f60 { font-size: 3.7vw; }
+  .mobile #menu .f493 :is(.f500, .f510) .f60 { font-size: 3vw; white-space: nowrap; }
+}
+
 /* Navigation sheet: "Story" and "Visit us" start with a drawn letter that
    is a separate element. Taps go through the letter to the word's link,
    whose tap zone reaches over the letter, so the letter and the word are

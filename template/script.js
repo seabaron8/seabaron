@@ -358,32 +358,47 @@
   /**
    * Eased scroll for the navigation links. The browser's own smooth scroll is
    * quick and abrupt over long distances; this one takes longer the further it
-   * goes (0.6–1.4 s), starts and ends softly, and stops as soon as the visitor
+   * goes (0.65–1.5 s), starts and ends softly, and stops as soon as the visitor
    * scrolls, touches or presses a key.
    */
   let navScroll = 0;
   let instantNav = false;
+  let stopNavScroll = null;   // ends the scroll that is under way, if any
+  let menuCarousel = null;    // the pinned desktop menu (see desktopMenuCarousel)
   function smoothScrollTo(top) {
-    cancelAnimationFrame(navScroll);
+    stopNavScroll?.();
     const startY = scrollY;
     const distance = top - startY;
     if (instantNav || reducedMotion() || Math.abs(distance) < 2) { scrollTo({ top, behavior: 'instant' }); return; }
-    const duration = Math.min(1400, Math.max(600, Math.abs(distance) * 0.3));
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    // The pinned menu stands still for a few screens of scrolling. Passing it,
+    // the page would stop dead and then rush on, turning the dishes on the way,
+    // so the dishes are held and that stretch is left out of the movement.
+    menuCarousel?.hold();
+    const [pinStart, pinEnd] = menuCarousel?.range() || [0, 0];
+    const fold = (y) => (y <= pinStart ? y : Math.max(pinStart, y - (pinEnd - pinStart)));
+    const unfold = (y) => (y < pinStart || (y === pinStart && distance < 0) ? y : y + (pinEnd - pinStart));
+    const from = fold(startY);
+    const path = fold(top) - from;
+    const duration = Math.min(1500, Math.max(650, Math.abs(path) * 0.3));
+    const ease = (t) => (1 - Math.cos(Math.PI * t)) / 2;
     const html = document.documentElement;
     html.style.scrollBehavior = 'auto';
     const stop = () => {
+      stopNavScroll = null;
       cancelAnimationFrame(navScroll);
+      menuCarousel?.release();
       html.style.scrollBehavior = '';
       removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop);
     };
     addEventListener('wheel', stop, { passive: true });
     addEventListener('touchstart', stop, { passive: true });
     addEventListener('keydown', stop);
-    const t0 = performance.now();
+    stopNavScroll = stop;
+    let t0 = 0;
     const step = (now) => {
+      t0 ||= now;
       const t = Math.min(1, (now - t0) / duration);
-      scrollTo(0, startY + distance * ease(t));
+      scrollTo(0, t < 1 ? unfold(from + path * ease(t)) : top);
       if (t < 1) navScroll = requestAnimationFrame(step); else stop();
     };
     navScroll = requestAnimationFrame(step);
@@ -849,27 +864,53 @@
       pin.style.top = pinTopFor(index) + 'px';
     };
 
-    const showPage = (index) => {
+    const showPage = (index, animate = true) => {
       if (index === current) return;
       const previous = current;
+      const glide = animate && previous >= 0 && !reducedMotion();
       current = index;
-      placePin(index, previous >= 0 && !reducedMotion());
-      setCardHeight(index, previous >= 0 && !reducedMotion());
+      placePin(index, glide);
+      setCardHeight(index, glide);
       [pages[index], pages[index + 1]].filter(Boolean)
         .forEach((page) => page.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; }));
       dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
-      if (previous >= 0) nudge(Math.sign(index - previous));
-      slideTo(index, previous >= 0 && !reducedMotion());
+      if (animate && previous >= 0) nudge(Math.sign(index - previous));
+      slideTo(index, glide);
     };
+
+    const pageAtScroll = () => Math.round(clamp01(scrollY, start, distance) * (pages.length - 1));
+    const onScreen = () => {
+      const r = pin.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight;
+    };
+    let held = false; // true while a navigation link is scrolling the page
+    const control = {
+      hold() {
+        held = true;
+        if (!onScreen()) showPage(0, false);
+      },
+      /** Scroll positions between which the menu stands still. */
+      range() {
+        const from = start + Math.max(0, pinTopFor(0) - pinTopFor(Math.max(0, current)));
+        return [from, from + distance];
+      },
+      release() {
+        held = false;
+        pin.dataset.scrollActive = String(scrollY >= start - 2 && scrollY <= start + distance + 2);
+        showPage(pageAtScroll(), onScreen());
+      },
+    };
+    menuCarousel = control;
 
     const onScroll = () => {
       frame = 0;
+      if (held) return;
       const active = scrollY >= start - 2 && scrollY <= start + distance + 2;
       // Leaving (or re-entering) the pinned menu also sets the cards floating,
       // so the last page drifts as the page carries on scrolling.
       if (pin.dataset.scrollActive && String(active) !== pin.dataset.scrollActive) nudge(0, scrollY > start ? 1 : -1);
       pin.dataset.scrollActive = String(active);
-      showPage(Math.round(clamp01(scrollY, start, distance) * (pages.length - 1)));
+      showPage(pageAtScroll());
     };
 
     const layout = () => {
@@ -996,6 +1037,7 @@
     track.addEventListener('keydown', onKey);
 
     return () => {
+      if (menuCarousel === control) menuCarousel = null;
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       removeEventListener('scroll', scheduleScroll);
