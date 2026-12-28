@@ -10,7 +10,7 @@
       "close_2": "22:00"
     },
     {
-      "hidden": false,
+      "hidden": true,
       "label_en": "Dec 24",
       "label_is": "24 des.",
       "open_1": "11:30",
@@ -19,7 +19,7 @@
       "close_2": "22:00"
     },
     {
-      "hidden": false,
+      "hidden": true,
       "label_en": "Dec 25",
       "label_is": "25 des.",
       "open_1": "11:30",
