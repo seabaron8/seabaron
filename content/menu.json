@@ -38,7 +38,7 @@
       "description_is": "Ljúffengur, mildur hvítur fiskur með léttri áferð og fínlegu bragði",
       "price": 2790,
       "category": "seafood",
-      "photo": "/media/dishes/blue-link-skewer.webp"
+      "photo": "/media/dishes/IMG_7138.jpeg"
     },
     {
       "hidden": false,
@@ -137,8 +137,8 @@
       },
       {
         "hidden": false,
-        "name_en": "Ipa",
-        "name_is": "Ipa",
+        "name_en": "IPA",
+        "name_is": "IPA",
         "price": 1500
       },
       {
