@@ -31,7 +31,7 @@ import page_text
 # The site's one public address. To move to another domain, change only this
 # line: canonical, hreflang, Open Graph, structured data, sitemap, robots and
 # the policy texts all follow. (template/ holds the address TEMPLATE_HOST.)
-SITE_HOST = 'seabaron.emiliashkorpil.workers.dev'
+SITE_HOST = 'saegreifinn.is'
 TEMPLATE_HOST = 'seabaron.is'
 # Links need the technical form of a name with Icelandic letters (sægreifinn.is
 # is xn--sgreifinn-g3a.is); the policy texts show the name as people write it.
